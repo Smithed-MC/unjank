@@ -6,8 +6,11 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.advancements.predicates.ItemPredicate;
 import net.minecraft.core.Holder;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
+import smithed.unjank.UnjankRegistries;
+import smithed.unjank.creativeTabs.TabManager;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -44,18 +47,20 @@ public abstract class ItemSource {
         this.after = after;
     }
 
-    public List<ResolvedItemSource> resolve(MinecraftServer server) {
+    public List<ResolvedItemSource> resolve(MinecraftServer server, String originNamespace) {
         var items = List.copyOf(getResult(server));
         if (items.isEmpty()) {
             return List.of();
         }
-        return List.of(new ResolvedItemSource(this.operator, this.after, items));
+
+        var namespace = TabManager.getItemSourceKey(this).map(i -> i.identifier().getNamespace()).orElse(originNamespace);
+        return List.of(new ResolvedItemSource(namespace, this.operator, this.after, items));
     }
 
-    public static List<ResolvedItemSource> resolveAll(MinecraftServer server, Iterable<Holder<ItemSource>> sources) {
+    public static List<ResolvedItemSource> resolveAll(MinecraftServer server, String originNamespace, Iterable<Holder<ItemSource>> sources) {
         var resolved = new ArrayList<ResolvedItemSource>();
         for (var holder : sources) {
-            resolved.addAll(holder.value().resolve(server));
+            resolved.addAll(holder.value().resolve(server, originNamespace));
         }
         return resolved;
     }

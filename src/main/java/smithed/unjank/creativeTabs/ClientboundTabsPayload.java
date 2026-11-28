@@ -12,7 +12,7 @@ import smithed.unjank.creativeTabs.sources.ResolvedItemSource;
 import java.util.HashMap;
 import java.util.List;
 
-public record ClientboundTabsPayload(HashMap<Identifier, List<ResolvedItemSource>> tabAdditions, HashMap<Identifier, CreativeTabData> dynamicTabs) implements CustomPacketPayload {
+public record ClientboundTabsPayload(HashMap<Identifier, List<ResolvedItemSource>> tabAdditions, HashMap<Identifier, ResolvedCreativeTab> dynamicTabs) implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<ClientboundTabsPayload> TYPE = new CustomPacketPayload.Type<>(Unjank.id("tabs"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundTabsPayload> STREAM_CODEC = StreamCodec.composite(
@@ -25,7 +25,7 @@ public record ClientboundTabsPayload(HashMap<Identifier, List<ResolvedItemSource
             ByteBufCodecs.map(
                     HashMap::new,
                     Identifier.STREAM_CODEC,
-                    CreativeTabData.STREAM_CODEC
+                    ResolvedCreativeTab.STREAM_CODEC
             ),
             ClientboundTabsPayload::dynamicTabs,
             ClientboundTabsPayload::new

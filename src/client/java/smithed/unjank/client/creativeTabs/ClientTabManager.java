@@ -3,32 +3,38 @@ package smithed.unjank.client.creativeTabs;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 import smithed.unjank.Unjank;
+import smithed.unjank.client.jei.UnjankPlugin;
 import smithed.unjank.creativeTabs.ClientboundTabsPayload;
-import smithed.unjank.creativeTabs.CreativeTabData;
-import smithed.unjank.creativeTabs.ServerboundRequestTabsPayload;
+import smithed.unjank.creativeTabs.ResolvedCreativeTab;
 import smithed.unjank.creativeTabs.sources.ResolvedItemSource;
 import smithed.unjank.mixin.client.CreativeModeTabAccessor;
 import smithed.unjank.mixin.client.CreativeModeTabsAccessor;
 import smithed.unjank.mixin.client.CreativeModeInventoryScreenAccessor;
+import smithed.unjank.mixin.client.HolderReferenceAccessor;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Consumer;
 
 public class ClientTabManager {
+    private static final TagKey<CreativeModeTab> HIDDEN_FROM_RECIPE_VIEWERS = TagKey.create(
+            Registries.CREATIVE_MODE_TAB,
+            Identifier.fromNamespaceAndPath("c", "hidden_from_recipe_viewers")
+    );
+
     private static final HashMap<Identifier, TabState> registeredTabStates = new HashMap<>();
     private static final HashMap<Identifier, List<ResolvedItemSource>> tabAdditions = new HashMap<>();
     private static final HashMap<CreativeModeTab, Identifier> tabInstanceToId = new HashMap<>();
@@ -36,15 +42,12 @@ public class ClientTabManager {
     public static void initialize() {
         ClientPlayNetworking.registerGlobalReceiver(ClientboundTabsPayload.TYPE, ((payload, context) -> {
             Unjank.LOGGER.info("Received {} updated dynamicTabs", payload.dynamicTabs().size());
+
             updateTabs(context.player().registryAccess(), payload.tabAdditions(), payload.dynamicTabs());
         }));
 
-        ClientPlayConnectionEvents.JOIN.register((ctx, _, _) -> {
+        ClientPlayConnectionEvents.DISCONNECT.register((ctx, _) -> {
             hideOldTabs(ctx.registryAccess());
-            if (ClientPlayNetworking.canSend(ServerboundRequestTabsPayload.TYPE)) {
-                Unjank.LOGGER.info("Requesting updated dynamicTabs");
-                ClientPlayNetworking.send(ServerboundRequestTabsPayload.INSTANCE);
-            }
         });
     }
 
@@ -78,7 +81,20 @@ public class ClientTabManager {
         rebuildTabs();
     }
 
-    private static void updateTabs(RegistryAccess registryAccess, HashMap<Identifier, List<ResolvedItemSource>> updatedAdditions, HashMap<Identifier, CreativeTabData> updatedTabs) {
+
+    private static void updateJei(HashMap<Identifier, List<ResolvedItemSource>> additions, HashMap<Identifier, ResolvedCreativeTab> tabs) {
+        if (!FabricLoader.getInstance().isModLoaded("jei"))
+            return;
+
+        var sources = new ArrayList<ResolvedItemSource>();
+        additions.values().stream().flatMap(Collection::stream).forEach(sources::add);
+        tabs.values().stream().flatMap(t -> t.items().stream()).forEach(sources::add);
+        UnjankPlugin.updateItems(sources);
+    }
+
+    private static void updateTabs(RegistryAccess registryAccess, HashMap<Identifier, List<ResolvedItemSource>> updatedAdditions, HashMap<Identifier, ResolvedCreativeTab> updatedTabs) {
+        updateJei(updatedAdditions, updatedTabs);
+
         tabAdditions.clear();
         tabAdditions.putAll(updatedAdditions);
 
@@ -109,7 +125,13 @@ public class ClientTabManager {
                             .displayItems((displayParameters, output) -> generateDisplayItems(identifier, displayParameters, output))
                             .build();
 
-                    Registry.register(registry, identifier, tab);
+                    Holder.Reference<CreativeModeTab> holder = Registry.registerForHolder(
+                            BuiltInRegistries.CREATIVE_MODE_TAB,
+                            identifier,
+                            tab
+                    );
+
+                    ((HolderReferenceAccessor<CreativeModeTab>) holder).unjank$bindTags(Set.of(HIDDEN_FROM_RECIPE_VIEWERS));
                 } else {
                     var tab = (CreativeModeTabAccessor) registry.get(identifier).get().value();
 

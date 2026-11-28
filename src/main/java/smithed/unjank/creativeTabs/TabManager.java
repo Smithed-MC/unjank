@@ -5,59 +5,82 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import smithed.unjank.Unjank;
 import smithed.unjank.UnjankRegistries;
+import smithed.unjank.creativeTabs.sources.ItemSource;
 import smithed.unjank.creativeTabs.sources.ResolvedItemSource;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 public class TabManager {
     private static ClientboundTabsPayload lastSyncPacket;
 
+    private static HashMap<ItemSource, ResourceKey<ItemSource>> ITEM_SOURCE_TO_KEY = new HashMap<>();
+
     public static void initialize() {
         PayloadTypeRegistry.clientboundPlay().register(ClientboundTabsPayload.TYPE, ClientboundTabsPayload.STREAM_CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(ServerboundRequestTabsPayload.TYPE, ServerboundRequestTabsPayload.STREAM_CODEC);
 
-        ServerPlayNetworking.registerGlobalReceiver(ServerboundRequestTabsPayload.TYPE, ((payload, context) -> {
-            sendLastSyncPacket(context.player());
-        }));
+        ServerLifecycleEvents.SERVER_STOPPED.register((_) -> lastSyncPacket = null);
 
-        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, _, _) -> {
-            broadcastCreativeMenus(server);
+        ServerLifecycleEvents.START_DATA_PACK_RELOAD.register((_, _) -> {
+            lastSyncPacket = null;
         });
 
-        ServerLifecycleEvents.SERVER_STARTED.register(TabManager::broadcastCreativeMenus);
+        ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register(((player, _) -> {
+            if (lastSyncPacket == null)
+                buildPacket(player.level().getServer());
+
+            sendLastSyncPacket(player);
+        }));
     }
 
     private static Set<Identifier> getRegisteredTabs() {
         return BuiltInRegistries.CREATIVE_MODE_TAB.keySet();
     }
 
-    private static HashMap<Identifier, CreativeTabData> getDynamicTabs(MinecraftServer server) {
+    private static HashMap<Identifier, ResolvedCreativeTab> getDynamicTabs(MinecraftServer server) {
         var registry = server.reloadableRegistries().lookup().lookup(UnjankRegistries.CREATIVE_TABS_REGISTRY_KEY);
 
         if (registry.isEmpty()) return new HashMap<>();
 
-        var tabs = new HashMap<Identifier, CreativeTabData>();
+        var tabs = new HashMap<Identifier, ResolvedCreativeTab>();
         registry.get().listElementIds().forEach(id -> {
-            tabs.put(id.identifier(), registry.get().get(id).get().value().toData(server));
+            tabs.put(
+                    id.identifier(),
+                    registry
+                            .get()
+                            .get(id)
+                            .get()
+                            .value()
+                            .resolve(server, id.identifier().getNamespace())
+            );
         });
 
         return tabs;
     }
 
-    private static void broadcastCreativeMenus(MinecraftServer server) {
+    private static void buildPacket(MinecraftServer server) {
+        ITEM_SOURCE_TO_KEY.clear();
+        server.reloadableRegistries()
+                .lookup()
+                .lookup(UnjankRegistries.ITEM_SOURCE_REGISTRY_KEY)
+                .get()
+                .listElements()
+                .forEach(e -> ITEM_SOURCE_TO_KEY.put(e.value(), e.key()));
+
         var itemSourceRegistry = server.reloadableRegistries().lookup().lookup(UnjankRegistries.ITEM_SOURCE_REGISTRY_KEY);
 
         var tabAdditions = new HashMap<Identifier, List<ResolvedItemSource>>();
 
         // For every registered tab on the server
-        // Find the matching ItemSource tag `<namespace>:tags/unjank/item_source/<id>`
+        // Find the matching ItemSource tag `<originNamespace>:tags/unjank/item_source/<id>`
         // and compile the results
         for (var tab : getRegisteredTabs()) {
             var additions = itemSourceRegistry.get().get(TagKey.create(UnjankRegistries.ITEM_SOURCE_REGISTRY_KEY, tab));
@@ -67,7 +90,14 @@ public class TabManager {
                             tab,
                             items
                                     .stream()
-                                    .flatMap(i -> i.value().resolve(server).stream())
+                                    .flatMap(i -> i.value()
+                                            .resolve(server, i
+                                                    .unwrapKey()
+                                                    .map(k -> k.identifier().getNamespace())
+                                                    .orElse("minecraft")
+                                            )
+                                            .stream()
+                                    )
                                     .toList()
                     )
             );
@@ -79,10 +109,6 @@ public class TabManager {
         Unjank.LOGGER.info("Loaded {} creative dynamicTabs", dynamicTabs.size());
 
         lastSyncPacket = new ClientboundTabsPayload(tabAdditions, dynamicTabs);
-
-        for (var player : server.getPlayerList().getPlayers()) {
-            sendLastSyncPacket(player);
-        }
     }
 
     private static void sendLastSyncPacket(ServerPlayer player) {
@@ -93,5 +119,13 @@ public class TabManager {
 
         if (ServerPlayNetworking.canSend(player, ClientboundTabsPayload.TYPE))
             ServerPlayNetworking.send(player, lastSyncPacket);
+    }
+
+    public static Optional<ResourceKey<ItemSource>> getItemSourceKey(ItemSource source) {
+        if (ITEM_SOURCE_TO_KEY.containsKey(source)) {
+            var key = ITEM_SOURCE_TO_KEY.get(source);
+            return key != null ? Optional.of(key) : Optional.empty();
+        }
+        return Optional.empty();
     }
 }

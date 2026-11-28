@@ -8,6 +8,7 @@ import net.minecraft.core.registries.codec.RegistryCodecs;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
 import smithed.unjank.UnjankRegistries;
+import smithed.unjank.creativeTabs.TabManager;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -50,13 +51,14 @@ public class GroupSource extends ItemSource {
     }
 
     @Override
-    public List<ResolvedItemSource> resolve(MinecraftServer server) {
+    public List<ResolvedItemSource> resolve(MinecraftServer server, String originNamespace) {
         var resolved = new ArrayList<ResolvedItemSource>();
+        var namespace = TabManager.getItemSourceKey(this).map(i -> i.identifier().getNamespace()).orElse(originNamespace);
         for (var child : this.items) {
-            for (var entry : child.value().resolve(server)) {
+            for (var entry : child.value().resolve(server, namespace)) {
                 var effectiveOp = entry.operator().isPresent() ? entry.operator() : this.operator;
                 var effectiveAfter = entry.after().isPresent() ? entry.after() : this.after;
-                resolved.add(new ResolvedItemSource(effectiveOp, effectiveAfter, entry.items()));
+                resolved.add(new ResolvedItemSource(entry.originNamespace(), effectiveOp, effectiveAfter, entry.items()));
             }
         }
         return resolved;
