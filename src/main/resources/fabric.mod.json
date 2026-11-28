@@ -42,5 +42,8 @@
 		"java": ">=25",
 		"fabric-api": "*"
 	},
+	"suggests": {
+		"jei": "*"
+	},
 	"accessWidener": "unjank.classTweaker"
 }
