@@ -9,15 +9,15 @@ import smithed.unjank.creativeTabs.sources.ResolvedItemSource;
 
 import java.util.List;
 
-public record CreativeTabData(ItemStackTemplate icon, Component title, List<ResolvedItemSource> items) {
-    public static final StreamCodec<RegistryFriendlyByteBuf, CreativeTabData> STREAM_CODEC = StreamCodec.composite(
+public record ResolvedCreativeTab(ItemStackTemplate icon, Component title, List<ResolvedItemSource> items) {
+    public static final StreamCodec<RegistryFriendlyByteBuf, ResolvedCreativeTab> STREAM_CODEC = StreamCodec.composite(
             ItemStackTemplate.STREAM_CODEC,
-            CreativeTabData::icon,
+            ResolvedCreativeTab::icon,
             ComponentSerialization.STREAM_CODEC,
-            CreativeTabData::title,
+            ResolvedCreativeTab::title,
             ResolvedItemSource.LIST_STREAM_CODEC,
-            CreativeTabData::items,
-            CreativeTabData::new
+            ResolvedCreativeTab::items,
+            ResolvedCreativeTab::new
     );
 
 }

@@ -4,6 +4,7 @@ import net.minecraft.advancements.predicates.ItemPredicate;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackLinkedSet;
 
@@ -13,12 +14,14 @@ import java.util.List;
 import java.util.Optional;
 
 public record ResolvedItemSource(
+        String originNamespace,
         Optional<Boolean> operator,
         Optional<ItemPredicate> after,
         List<ItemStack> items
 ) {
     public static final StreamCodec<RegistryFriendlyByteBuf, ResolvedItemSource> STREAM_CODEC =
             StreamCodec.composite(
+                    ByteBufCodecs.STRING_UTF8, ResolvedItemSource::originNamespace,
                     ByteBufCodecs.BOOL.apply(ByteBufCodecs::optional), ResolvedItemSource::operator,
                     ByteBufCodecs.fromCodecWithRegistries(ItemPredicate.CODEC).apply(ByteBufCodecs::optional), ResolvedItemSource::after,
                     ItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()), ResolvedItemSource::items,

@@ -6,6 +6,7 @@
     "FunctionCommandMixin",
     "MappedRegistryAccessor",
     "ServerGamePacketListenerMixin",
+    "ServerPlayerMixin",
     "TriggerCommandMixin"
   ],
   "injectors": {

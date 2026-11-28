@@ -24,6 +24,9 @@
 		],
 		"modmenu": [
 			"smithed.unjank.client.UnjankModMenu"
+		],
+		"jei_mod_plugin": [
+			"smithed.unjank.client.jei.UnjankPlugin"
 		]
 	},
 	"mixins": [

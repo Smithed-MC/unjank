@@ -268,3 +268,176 @@ Within that tag you can reference one of your own item sources, ex.
   }
 }
 ```
+
+### JEI Support
+Items in a Creative Tab will automatically be added to JEI. Any vanilla recipes that match exactly will show when inspecting the recipes of the item.
+
+You can also register your own custom recipe categories and recipes for any custom crafting solutions you have.
+
+#### Recipe Category
+
+```json
+{
+  "menu_type": <any menu type, optional>,
+  "title": <text component>,
+  "icon": <id/inline item source>,
+  "workstations": <id/tag/inline item source>,
+  "background": {
+    "texture": <path to texture>,
+    "texture_width": <width of texture>,
+    "texture_height": <height of texture>,
+    "u": <u component of uv>,
+    "v": <v component of uv>,
+    "width": <width of texture to use>,
+    "height": <height of texture to use>
+  },
+  "slots": {
+    "<name of slot>": {
+      "role": <input/output>,
+      "x": <x coordinate of slot>,
+      "y": <y coordinate of slot>,
+      "slot": <slot number in vanilla container, optional>
+    }
+  }
+}
+```
+
+> For a block entity to be treated as the workstation, it must have `components."minecraft:custom_data".unjank.container_id` set to the ID of the recipe category.
+
+Valid menu types:
+- `minecraft:hopper`
+- `minecraft:furnace`
+- `minecraft:blast_furnace`
+- `minecraft:smoker`
+- `minecraft:generic_3x3`
+- `minecraft:generic_9x3`
+- `minecraft:shulker_box`
+- `minecraft:generic_9x6`
+
+Diagram of background properties
+![](./assets/background_params.png)
+
+**Example:**
+```json
+{
+  "menu_type": "minecraft:hopper",
+  "title": {"translate": "item.cnk.cooking_pot"},
+  "icon": "cnk:cooking_pot",
+  "workstations": [
+    "cnk:cooking_pot",
+    "cnk:stove"
+  ],
+  "background": {
+    "texture": "minecraft:textures/gui/container/hopper.png",
+    "u": 38,
+    "v": 14,
+    "width": 134,
+    "height": 28,
+    "texture_width": 256,
+    "texture_height": 256
+  },
+  "slots": {
+    "container.0": {
+      "role": "input",
+      "x": 6,
+      "y": 6,
+      "slot": 0
+    },
+    "container.1": {
+      "role": "input",
+      "x": 24,
+      "y": 6,
+      "slot": 0
+    },
+    "container.2": {
+      "role": "input",
+      "x": 42,
+      "y": 6,
+      "slot": 0
+    },
+    "container.3": {
+      "role": "input",
+      "x": 60,
+      "y": 6,
+      "slot": 0
+    },
+    "container.4": {
+      "role": "input",
+      "x": 78,
+      "y": 6,
+      "slot": 0
+    },
+    "result": {
+      "role": "output",
+      "x": 116,
+      "y": 6
+    }
+  }
+}
+```
+
+![](./assets/screenshots/example_recipe_category.png)
+
+### Recipe
+Recipes are basic templates, each slot can have an item(s) that are displayed visually, and an optional predicate that does more dynamic matching.
+
+```json
+{
+  "category": <path to category>,
+  "slots": {
+    "<name of slot>": {
+      "source": <id/tag/inline item source>,
+      "match": {
+        "items": <id/list/tag of items>,
+        "components": <exact match components>,
+        "predicates": <component predicates>
+      },
+      "count": <number of items, optional>
+    }
+  }
+}
+```
+
+**Example:**
+```json
+{
+  "category": "cnk:cooking_pot",
+  "slots": {
+    "container.0": {
+      "source": {
+        "type": "unjank:item",
+        "item": {
+          "id": "minecraft:apple"
+        }
+      }
+    },
+    "container.1": {
+      "source": {
+        "type": "unjank:loot",
+        "loot": "cnk:food/dough"
+      }
+    },
+    "container.2": {
+      "source": {
+        "type": "unjank:item",
+        "item": {
+          "id": "minecraft:sugar"
+        }
+      }
+    },
+    "result": {
+      "source": {
+        "type": "unjank:loot",
+        "loot": "cnk:food/psys_explosive_apple_pie"
+      }
+    }
+  }
+}
+```
+
+If everything is configured properly, when you're inside the specified block entity and look at the recipe, you should see something along the lines of:
+![](./assets/screenshots/example_recipe_category.png)
+
+If not, double check that all your slots have at-least one item in `source`, otherwise they won't appear in the menu. Also make sure that the block's custom_data matches the recipe category, as mentioned in the previous section.
+
+

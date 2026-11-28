@@ -11,8 +11,12 @@
     "CreativeModeTabsAccessor",
     "CreativeModeTabAccessor",
     "CreativeModeTabMixin",
-    "WorldOpenFlowsMixin"
+    "WorldOpenFlowsMixin",
+    "HolderReferenceAccessor",
+    "jei.ItemStackHelperMixin",
+    "jei.ClientLifecycleHandlerMixin"
   ],
+  "plugin": "smithed.unjank.client.UnjankClientMixinPlugin",
   "injectors": {
     "defaultRequire": 1
   }

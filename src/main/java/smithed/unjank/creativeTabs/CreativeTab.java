@@ -12,12 +12,12 @@ import smithed.unjank.UnjankRegistries;
 import smithed.unjank.creativeTabs.sources.ItemSource;
 import smithed.unjank.creativeTabs.sources.ItemSourceTypes;
 
-public class CreativeTabConfig {
-    public static final Codec<CreativeTabConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            ItemStackTemplate.CODEC.fieldOf("icon").forGetter(CreativeTabConfig::getItemStack),
-            ComponentSerialization.CODEC.fieldOf("title").forGetter(CreativeTabConfig::getTitle),
-            RegistryCodecs.holderSet(UnjankRegistries.ITEM_SOURCE_REGISTRY_KEY, ItemSourceTypes.CODEC).fieldOf("items").forGetter(CreativeTabConfig::getItems)
-    ).apply(instance, CreativeTabConfig::new));
+public class CreativeTab {
+    public static final Codec<CreativeTab> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            ItemStackTemplate.CODEC.fieldOf("icon").forGetter(CreativeTab::getItemStack),
+            ComponentSerialization.CODEC.fieldOf("title").forGetter(CreativeTab::getTitle),
+            RegistryCodecs.holderSet(UnjankRegistries.ITEM_SOURCE_REGISTRY_KEY, ItemSourceTypes.CODEC).fieldOf("items").forGetter(CreativeTab::getItems)
+    ).apply(instance, CreativeTab::new));
 
 
     private final ItemStackTemplate icon;
@@ -36,17 +36,17 @@ public class CreativeTabConfig {
         return items;
     }
 
-    public CreativeTabConfig(ItemStackTemplate icon, Component title, HolderSet<ItemSource> items) {
+    public CreativeTab(ItemStackTemplate icon, Component title, HolderSet<ItemSource> items) {
         this.icon = icon;
         this.title = title;
         this.items = items;
     }
 
-    public CreativeTabData toData(MinecraftServer server) {
-        return new CreativeTabData(
+    public ResolvedCreativeTab resolve(MinecraftServer server, String originNamespace) {
+        return new ResolvedCreativeTab(
                 this.icon,
                 this.title,
-                ItemSource.resolveAll(server, this.items)
+                ItemSource.resolveAll(server, originNamespace, this.items)
         );
     }
 }
