@@ -62,6 +62,12 @@ java {
     // If you remove this line, sources will not be generated.
     withSourcesJar()
 
+    // Build against a Java 25 toolchain so the build works no matter which JDK
+    // happens to be on the PATH of the shell that launches Gradle.
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+
     sourceCompatibility = JavaVersion.VERSION_25
     targetCompatibility = JavaVersion.VERSION_25
 }
