@@ -7,6 +7,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.server.permissions.Permissions;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -18,6 +19,7 @@ public class UnjankCommand {
                     Commands.literal("unjank")
                             .then(
                                     Commands.literal("gamerule")
+                                            .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                                             .then(
                                                     Commands.literal("broadcast_macro_failure")
                                                             .executes((ctx) -> printValue(ctx, "broadcast_macro_failure", Unjank.CONFIG.broadcastMacroFailure))
