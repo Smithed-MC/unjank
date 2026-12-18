@@ -50,7 +50,7 @@ Disables the warning screen when opening a world that uses experimental features
 
 ## Server-side Features
 
-### Gamerule `unjank:send_trigger_feedback` (default = `sourceAndOps`)
+### `/unjank gamerule send_trigger_feedback` (default = `sourceAndOps`)
 
 Controls the feedback of the `/trigger` command directly.
 
@@ -64,13 +64,13 @@ Possible values:
 
 ---
 
-### Gamerule `unjank:broadcast_macro_failure` (default = `false`)
+### `/unjank gamerule broadcast_macro_failure` (default = `false`)
 
 If enabled, macros that fail to be instantiated will be broadcast to *all* operators on the server.
 
 ---
 
-### Gamerule `unjank:log_macro_failure` (default = `false`)
+### `/unjank gamerule log_macro_failure` (default = `false`)
 
 If enabled, macros that fail to be instantiated will be logged in the game's output log.
 
