@@ -30,11 +30,6 @@ public class ItemStackHelperMixin {
             Operation<Object> original
     ) {
         Object baseUid = original.call(ingredient, context);
-        // Always wrap with getComponentsPatch() — even when EMPTY!
-        // Plain Oak Planks -> List[oak_planks, DataComponentPatch.EMPTY]
-        // Custom Oak Planks -> List[oak_planks, DataComponentPatch[{item_name="Your Mother"}]]
-        // Because NEITHER returns the bare base item UID, JEI never puts plain Oak Planks
-        // into the wildcard bucket!
         return List.of(baseUid, ingredient.getComponentsPatch());
     }
 }

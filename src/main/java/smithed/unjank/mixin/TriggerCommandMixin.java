@@ -32,9 +32,8 @@ public abstract class TriggerCommandMixin {
 
     @Unique
     private static void sendConditionalFeedback(CommandSourceStack source, Supplier<Component> feedbackSupplier) {
-        var value = source.getLevel().getGameRules().get(Unjank.SEND_TRIGGER_FEEDBACK);
-        if (value != Unjank.TriggerFeedback.disabled) {
-            source.sendSuccess(feedbackSupplier, value == Unjank.TriggerFeedback.sourceAndOps);
+        if (Unjank.CONFIG.sendTriggerFeedback != Unjank.TriggerFeedback.disabled) {
+            source.sendSuccess(feedbackSupplier, Unjank.CONFIG.sendTriggerFeedback == Unjank.TriggerFeedback.sourceAndOps);
         }
     }
 }

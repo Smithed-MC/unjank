@@ -18,6 +18,10 @@ public class UnjankConfig {
     public boolean disableCommandWarning = true;
     public boolean disableExperimentalSettingsWarning = true;
 
+    public boolean broadcastMacroFailure = false;
+    public boolean logMacroFailure = false;
+    public Unjank.TriggerFeedback sendTriggerFeedback = Unjank.TriggerFeedback.sourceAndOps;
+
     public boolean disableFocusBorder() {
         return disableFocusBorder;
     }
@@ -49,6 +53,10 @@ public class UnjankConfig {
                     this.disableWarningBox = loaded.disableWarningBox;
                     this.disableCommandWarning = loaded.disableCommandWarning;
                     this.disableExperimentalSettingsWarning = loaded.disableExperimentalSettingsWarning;
+
+                    this.broadcastMacroFailure = loaded.broadcastMacroFailure;
+                    this.logMacroFailure = loaded.logMacroFailure;
+                    this.sendTriggerFeedback = loaded.sendTriggerFeedback;
                 }
             } catch (Exception e) {
                 Unjank.LOGGER.error("Failed to load Unjank config, using defaults", e);
