@@ -20,26 +20,10 @@ public class Unjank implements ModInitializer {
     // That way, it's clear which mod wrote info, warnings, and errors.
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-    public static final GameRule<TriggerFeedback> SEND_TRIGGER_FEEDBACK = GameRuleBuilder
-            .forEnum(TriggerFeedback.sourceAndOps)
-            .category(GameRuleCategory.CHAT)
-            .buildAndRegister(Identifier.fromNamespaceAndPath(MOD_ID, "send_trigger_feedback"));
-
-
-    public static final GameRule<Boolean> BROADCAST_MACRO_FAILURE = GameRuleBuilder
-            .forBoolean(false)
-            .category(GameRuleCategory.CHAT)
-            .buildAndRegister(Identifier.fromNamespaceAndPath(MOD_ID, "broadcast_macro_failure"));
-
-
-    public static final GameRule<Boolean> LOG_MACRO_FAILURE = GameRuleBuilder
-            .forBoolean(false)
-            .category(GameRuleCategory.CHAT)
-            .buildAndRegister(Identifier.fromNamespaceAndPath(MOD_ID, "log_macro_failure"));
-
     @Override
     public void onInitialize() {
         UnjankRegistries.initialize();
+        UnjankCommand.initialize();
         TabManager.initialize();
         RecipeManager.initialize();
     }

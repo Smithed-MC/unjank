@@ -10,7 +10,7 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
@@ -69,7 +69,7 @@ public class DynamicRecipeCategory implements IRecipeCategory<ResolvedRecipe> {
     ) {
         var bg = this.definition.background();
 
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED,
+        guiGraphics.blit(GuiPipeline.TEXTURED,
                 bg.texture().id(),
                 0, 0, bg.u(), bg.v(), bg.width(), bg.height(), bg.textureWidth(), bg.textureHeight());
 

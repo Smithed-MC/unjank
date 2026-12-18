@@ -41,7 +41,7 @@ public class FunctionCommandMixin {
     private static final DynamicCommandExceptionType ERROR = new DynamicCommandExceptionType((o) -> (Message) o);
 
     @Inject(method = "instantiateAndQueueFunctions", at = @At(value = "INVOKE", target = "Lcom/mojang/brigadier/exceptions/Dynamic2CommandExceptionType;create(Ljava/lang/Object;Ljava/lang/Object;)Lcom/mojang/brigadier/exceptions/CommandSyntaxException;"))
-    private static <T extends ExecutionCommandSource<T>> void broadcastError(@Nullable CompoundTag arguments, ExecutionControl<T> output, CommandDispatcher<T> dispatcher, T noCallbackSource, CommandFunction<T> function, Identifier id, CommandResultCallback functionResultCollector, boolean returnParentFrame, CallbackInfo ci, @Local(name = "exception") FunctionInstantiationException exception) {
+    private static <T extends ExecutionCommandSource<T>> void broadcastError(@Nullable CompoundTag arguments, ExecutionControl<T> output, T noCallbackSource, CommandFunction<T> function, Identifier id, CommandResultCallback functionResultCollector, boolean returnParentFrame, CallbackInfo ci, @Local(name = "exception") FunctionInstantiationException exception) {
         if (noCallbackSource instanceof CommandSourceStack context) {
             logException(arguments, id, exception, context);
         }
@@ -59,9 +59,9 @@ public class FunctionCommandMixin {
         try {
             var message = ComponentUtils.formatList(List.of(Component.literal("[Unjank] ").withColor(CommonColors.LIGHT_GRAY), createComponent(id, arguments, exception.messageComponent())), Component.literal(" "));
 
-            if (server.getGameRules().get(Unjank.BROADCAST_MACRO_FAILURE)) {
+            if (Unjank.CONFIG.broadcastMacroFailure) {
                 for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                    if (player.commandSource() != context.source && server.getPlayerList().isOp(player.nameAndId())) {
+                    if ((context.isSilent() || player.commandSource() != context.source) && server.getPlayerList().isOp(player.nameAndId())) {
                         player.sendSystemMessage(message);
                     }
                 }
@@ -69,7 +69,7 @@ public class FunctionCommandMixin {
         } catch (Exception e) {
             Unjank.LOGGER.error("Failed to make error message: {}", e.getMessage());
         } finally {
-            if (server.getGameRules().get(Unjank.LOG_MACRO_FAILURE)) {
+            if (Unjank.CONFIG.logMacroFailure) {
                 Unjank.LOGGER.error("Failed to instantiate function {}: {}\nArguments: {}", id, exception.toString(), arguments);
             }
         }
