@@ -1,8 +1,10 @@
 package smithed.unjank;
 
 import net.fabricmc.api.ModInitializer;
-
+import net.fabricmc.fabric.api.event.registry.RegistryAttribute;
+import net.fabricmc.fabric.api.event.registry.RegistryAttributeHolder;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.gamerules.GameRuleCategory;
@@ -39,6 +41,8 @@ public class Unjank implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        // Set game rule registry to optional sync (so vanilla clients can connect to Unjank servers)
+        RegistryAttributeHolder.get(BuiltInRegistries.GAME_RULE).addAttribute(RegistryAttribute.OPTIONAL);
         UnjankRegistries.initialize();
         TabManager.initialize();
         RecipeManager.initialize();
