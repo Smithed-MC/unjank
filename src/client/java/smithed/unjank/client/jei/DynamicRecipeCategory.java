@@ -95,11 +95,10 @@ public class DynamicRecipeCategory implements IRecipeCategory<ResolvedRecipe> {
             if (items == null || items.sources().isEmpty())
                 continue;
 
-
-            var stacks = items.sources().stream().flatMap(s -> s.items().stream()).toList();
-            slotBuilder.addItemStacks(
-                    stacks
-            );
+            slotBuilder.addItemStacks(items.sources().stream()
+                    .flatMap(source -> source.items().stream())
+                    .map(stack -> stack.copyWithCount(items.count()))
+                    .toList());
         }
     }
 
