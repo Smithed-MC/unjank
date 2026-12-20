@@ -40,6 +40,11 @@ public class DynamicRecipeCategory implements IRecipeCategory<ResolvedRecipe> {
     }
 
     @Override
+    public @NonNull Identifier getIdentifier(@NonNull ResolvedRecipe recipe) {
+        return recipe.id();
+    }
+
+    @Override
     public @NonNull Component getTitle() {
         return this.definition.title();
     }
