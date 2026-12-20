@@ -14,7 +14,8 @@
     "WorldOpenFlowsMixin",
     "HolderReferenceAccessor",
     "jei.ItemStackHelperMixin",
-    "jei.ClientLifecycleHandlerMixin"
+    "jei.ClientLifecycleHandlerMixin",
+    "jei.RecipeGuiLogicMixin"
   ],
   "plugin": "smithed.unjank.client.UnjankClientMixinPlugin",
   "injectors": {
