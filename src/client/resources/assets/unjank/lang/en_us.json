@@ -5,5 +5,13 @@
   "text.config.unjank.option.disableWarningBox": "Disable Warning Box",
   "text.config.unjank.option.disableCommandWarning": "Disable Command Warning Screen",
 
-  "gamerule.sendTriggerFeedback": "Send Trigger Feedback"
+  "unjank.gamerule.title": "Unjank Game Rules",
+  "unjank.gamerule.button": "Unjank Game Rules...",
+
+  "gamerule.unjank.broadcast_macro_failure": "Broadcast macro failures",
+  "gamerule.unjank.broadcast_macro_failure.description": "Sends a broadcast message to all operators on the server when macro initialization fails.",
+  "gamerule.unjank.log_macro_failure": "Log macro failures",
+  "gamerule.unjank.log_macro_failure.description": "Logs an error in the server logs when macro initialization fails.",
+  "gamerule.unjank.send_trigger_feedback": "Trigger feedback",
+  "gamerule.unjank.send_trigger_feedback.description": "Controls the feedback of the trigger command."
 }

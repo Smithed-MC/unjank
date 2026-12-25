@@ -9,6 +9,7 @@ import net.minecraft.world.level.gamerules.GameRuleCategory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import smithed.unjank.creativeTabs.TabManager;
+import smithed.unjank.gameRules.GameRuleManager;
 import smithed.unjank.recipes.RecipeManager;
 
 public class Unjank implements ModInitializer {
@@ -26,6 +27,7 @@ public class Unjank implements ModInitializer {
         UnjankCommand.initialize();
         TabManager.initialize();
         RecipeManager.initialize();
+        GameRuleManager.initialize();
     }
 
     public enum TriggerFeedback {
