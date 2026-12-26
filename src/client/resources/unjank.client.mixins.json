@@ -12,6 +12,7 @@
     "CreativeModeTabAccessor",
     "CreativeModeTabMixin",
     "WorldOpenFlowsMixin",
+    "WorldOptionsScreenMixin",
     "HolderReferenceAccessor",
     "jei.ItemStackHelperMixin",
     "jei.ClientLifecycleHandlerMixin"
