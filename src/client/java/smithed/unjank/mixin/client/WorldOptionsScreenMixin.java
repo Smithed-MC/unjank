@@ -58,27 +58,10 @@ public abstract class WorldOptionsScreenMixin extends Screen {
             }).build();
             this.updateButton(unjankGameRulesButton, singleplayerServer, null, GAMERULES_DISABLED_TOOLTIP, GAMERULES_DISABLED_HARDCORE_TOOLTIP);
             rowHelper.addChild(unjankGameRulesButton);
-            return rowHelper.addChild(restrictionsButton, singleplayerServer != null ? 2 : 1);
+            return rowHelper.addChild(restrictionsButton);
         }
 
         return original.call(rowHelper, restrictionsButton);
-    }
-
-    /**
-     * In a singleplayer world options menu, adding the Unjank Game Rules button pushes the restrictions button onto
-     * its own line. In those cases, we make the button wider (it just looks nicer that way).
-     */
-    @WrapOperation(
-        method="createRestrictionsButton",
-        at=@At(
-            value="INVOKE",
-            target="Lnet/minecraft/client/gui/components/Button$Builder;build()Lnet/minecraft/client/gui/components/Button;"
-        )
-    )
-    private Button unjank$makeRestrictionsButtonWiderSometimes(Button.Builder<?> builder, Operation<Button> original) {
-        
-        if (!UnjankGameRulesScreen.isUnjankServer() || this.minecraft.getSingleplayerServer() == null) return original.call(builder);
-        return builder.width(308).build();
     }
 
 }
