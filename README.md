@@ -91,7 +91,7 @@ Unjank provides datapacks with the ability of adding items to the creative mode 
 
 #### Item Source (`unjank/item_source`)
 
-There are currently 3 source types:
+There are currently 4 source types:
 
 `unjank:item` is a basic item template, same format as a recipe output
 
@@ -153,6 +153,33 @@ There are currently 3 source types:
 {
   "type": "unjank:loot",
   "loot": "namespace:items/my_loot_table"
+}
+```
+---
+`unjank:tag` uses every item in an item tag
+
+```json
+{
+  "type": "unjank:tag",
+  "tag": "<item tag location>",
+  "after": {
+    "items": <id/tag/list>,
+    "components": {
+      <map of components>
+    },
+    "predicates": {
+      <map of predicates>
+    }
+  },
+  "operator": <operator only? true/false>
+}
+```
+
+**Example:**
+```json
+{
+  "type": "unjank:tag",
+  "tag": "minecraft:logs"
 }
 ```
 ---

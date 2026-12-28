@@ -9,6 +9,7 @@ public class ItemSourceTypes {
 
     public static final ItemSourceType<ItemTemplateSource> ITEM_TEMPLATE_SOURCE = register("item", new ItemSourceType<>(ItemTemplateSource.CODEC));
     public static final ItemSourceType<LootSource> LOOT_SOURCE = register("loot", new ItemSourceType<>(LootSource.CODEC));
+    public static final ItemSourceType<TagSource> TAG_SOURCE = register("tag", new ItemSourceType<>(TagSource.CODEC));
     public static final ItemSourceType<GroupSource> GROUP_SOURCE = register("group", new ItemSourceType<>(GroupSource.CODEC));
 
     public static <T extends ItemSource> ItemSourceType<T> register(String id, ItemSourceType<T> itemSourceType) {
